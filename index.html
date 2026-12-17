@@ -16,8 +16,13 @@
 <body>
 <header>
   <img src="icon-192.png" width="30" height="30" alt="">
-  <h1>Master Sets</h1>
+  <h1 class="sr">Master Sets</h1>
+  <div class="menuwrap" id="setWrap">
+    <button id="setBtn" class="setbtn" aria-haspopup="menu" aria-expanded="false"><span id="setBtnTxt">Sets</span><span aria-hidden="true">▾</span></button>
+    <div id="setMenu" role="menu" hidden></div>
+  </div>
   <span class="sp"></span>
+  <button id="srchBtn" class="ic" aria-label="Buscar nas minhas cartas">🔍</button>
   <button class="p" id="addBtn"><span class="hd">+ Adicionar cartas</span><span class="hmb">+ Cartas</span></button>
   <div class="menuwrap">
     <button id="menuBtn" class="ic" aria-haspopup="menu" aria-expanded="false" aria-label="Mais opções">⋯</button>
@@ -36,23 +41,12 @@
   </div>
   <input type="file" id="impFile" accept=".json" hidden>
 </header>
-
 <main>
-  <div class="tools">
-    <div class="seg" id="viewSeg" role="group" aria-label="Visualização"><button data-v="one">Set único</button><button data-v="multi">Vários sets</button></div>
-    <select id="viewSel" hidden><option value="one"></option><option value="multi"></option></select>
-    <div class="seg" id="layoutSeg" role="group" aria-label="Formato da grade"><button data-l="binder">Binder 3×3</button><button data-l="grid">Grade livre</button></div>
-    <select id="setSel" aria-label="Master set"></select>
-    <button id="expAll">Expandir</button><button id="colAll">Recolher</button>
+  <div class="srow" id="searchRow" hidden>
+    <input id="cardQ" type="search" placeholder="Buscar nas minhas cartas" aria-label="Buscar nas cartas já adicionadas" autocomplete="off"><button id="qAll" hidden></button>
   </div>
-  <div class="sum"><div class="msg" id="crumb"></div><span id="progTxt"></span><div class="track"><div class="fill" id="fill"></div></div></div>
-  <div class="tools">
-    <div class="seg" id="filterSeg" role="group" aria-label="Filtro"><button data-f="all">Todas</button><button data-f="miss">Faltando</button><button data-f="own">Já tenho</button></div>
-    <select id="filter" hidden><option value="all"></option><option value="miss"></option><option value="own"></option></select>
-    <select id="sort" aria-label="Ordenação"><option value="date">Ordem: lançamento</option><option value="az">Ordem: A–Z</option><option value="za">Ordem: Z–A</option><option value="manual">Ordem: manual (arrastar)</option></select>
-    <input id="cardQ" type="search" placeholder="🔍 Buscar nas minhas cartas" aria-label="Buscar nas cartas já adicionadas" autocomplete="off"><button id="qAll" hidden></button>
-    <span class="msg" id="hint"></span>
-  </div>
+  <div class="strip"><div class="sumtxt"><div class="msg" id="crumb"></div><span id="progTxt"></span></div><button id="fltBtn">⚙ Filtros<span id="fltBadge" class="badge"></span></button></div>
+  <div class="track" style="margin:0 0 12px"><div class="fill" id="fill"></div></div>
   <div id="area"><div class="grid" id="grid"></div><div id="multi"></div></div>
 </main>
 
@@ -89,7 +83,6 @@
   <div id="camHint">Encaixe a carta no quadro, com o rodapé (número) bem visível</div>
   <div id="camBar"><button id="camCancel">Cancelar</button><button class="p" id="camShot">Capturar</button></div>
 </dialog>
-
 <dialog id="syDlg">
   <div class="dhead"><h2>Sincronizar cartas iguais</h2><button class="ic" id="syClose" aria-label="Fechar">×</button></div>
   <div class="msg">Quando a mesma carta está em mais de um set, marcar “Já tenho” (e editar versões, quantidade, condição e preço) em um deles atualiza os outros.</div>
@@ -97,7 +90,6 @@
   <div class="msg" id="syInfo"></div>
   <div class="dfoot"><span class="sp"></span><button class="p" id="syNow">Sincronizar agora</button></div>
 </dialog>
-
 <dialog id="edDlg">
   <div class="dhead"><h2 id="edTitle">Editar</h2><button class="ic" id="edClose" aria-label="Fechar">×</button></div>
   <div class="dform">
@@ -107,12 +99,45 @@
   </div>
   <div class="dfoot"><span class="sp"></span><button class="p" id="edOk">Salvar</button></div>
 </dialog>
-
-<dialog id="mvDlg"><div class="dhead"><h2 id="mvTitle"></h2><button class="ic" id="mvClose" aria-label="Fechar">×</button></div><div id="mvList"></div></dialog>
-<dialog id="adDlg"><div class="dhead"><h2 id="adTitle"></h2><button class="ic" id="adClose" aria-label="Fechar">×</button></div><div class="msg">Os sets escolhidos serão movidos para esta pasta (não são copiados).</div><div id="adList"></div><div class="dfoot"><span class="sp"></span><button class="p" id="adOk" disabled>Adicionar</button></div></dialog>
-<dialog id="nsDlg"><div class="dhead"><h2>Novo master set</h2><button class="ic" id="nsClose" aria-label="Fechar">×</button></div><div class="dform"><label>Nome<input id="nsName" placeholder="Ex.: Uninori"></label><label id="nsFolderRow">Pasta<select id="nsFolder"></select></label></div><div class="dfoot"><span class="sp"></span><button class="p" id="nsOk">Criar</button></div></dialog>
-<dialog id="orgDlg"><div class="dhead"><h2>Organizar pastas e sets</h2><button class="ic" id="orgClose" aria-label="Fechar">×</button></div><div class="row"><button id="orgNewF">+ Nova pasta</button><button id="orgNewS">+ Novo set</button></div><div id="orgTree"></div></dialog>
-
+<dialog id="mvDlg">
+  <div class="dhead"><h2 id="mvTitle"></h2><button class="ic" id="mvClose" aria-label="Fechar">×</button></div>
+  <div id="mvList"></div>
+</dialog>
+<dialog id="adDlg">
+  <div class="dhead"><h2 id="adTitle"></h2><button class="ic" id="adClose" aria-label="Fechar">×</button></div>
+  <div class="msg">Os sets escolhidos serão movidos para esta pasta (não são copiados).</div>
+  <div id="adList"></div>
+  <div class="dfoot"><span class="sp"></span><button class="p" id="adOk" disabled>Adicionar</button></div>
+</dialog>
+<dialog id="fltDlg">
+  <div class="dhead"><h2>Filtros e visualização</h2><button class="ic" id="fltClose" aria-label="Fechar">×</button></div>
+  <div class="dform">
+    <div><div class="msg">Visualização</div><div class="seg" id="viewSeg" role="group" aria-label="Visualização"><button data-v="one">Set único</button><button data-v="multi">Vários sets</button></div></div>
+    <select id="viewSel" hidden><option value="one"></option><option value="multi"></option></select>
+    <select id="setSel" hidden aria-label="Master set"></select>
+    <div><div class="msg">Layout das cartas</div><div class="seg" id="layoutSeg" role="group" aria-label="Layout das cartas"><button data-l="binder">📖 Fichário</button><button data-l="grid">Grade</button></div></div>
+    <div><div class="msg">Mostrar</div><div class="seg" id="filterSeg" role="group" aria-label="Filtro"><button data-f="all">Todas</button><button data-f="miss">Faltando</button><button data-f="own">Já tenho</button></div></div>
+    <select id="filter" hidden><option value="all"></option><option value="miss"></option><option value="own"></option></select>
+    <label>Ordem<select id="sort" aria-label="Ordenação"><option value="date">Lançamento</option><option value="az">A–Z</option><option value="za">Z–A</option><option value="manual">Manual (arrastar)</option></select></label>
+    <span class="msg" id="hint"></span>
+    <div class="row" id="expRow"><button id="expAll">Expandir todos</button><button id="colAll">Recolher todos</button></div>
+    <div class="msg">Dica: toque e segure uma carta (ou clique com o botão direito) para abrir os detalhes.</div>
+  </div>
+  <div class="dfoot"><button id="fltReset">Limpar filtros</button><span class="sp"></span><button class="p" id="fltOk">Pronto</button></div>
+</dialog>
+<dialog id="nsDlg">
+  <div class="dhead"><h2>Novo master set</h2><button class="ic" id="nsClose" aria-label="Fechar">×</button></div>
+  <div class="dform">
+    <label>Nome<input id="nsName" placeholder="Ex.: Uninori"></label>
+    <label id="nsFolderRow">Pasta<select id="nsFolder"></select></label>
+  </div>
+  <div class="dfoot"><span class="sp"></span><button class="p" id="nsOk">Criar</button></div>
+</dialog>
+<dialog id="orgDlg">
+  <div class="dhead"><h2>Organizar pastas e sets</h2><button class="ic" id="orgClose" aria-label="Fechar">×</button></div>
+  <div class="row"><button id="orgNewF">+ Nova pasta</button><button id="orgNewS">+ Novo set</button></div>
+  <div id="orgTree"></div>
+</dialog>
 <dialog id="det">
   <div class="dhead"><h2 id="dName"></h2><button class="ic" id="dClose" aria-label="Fechar">×</button></div>
   <div class="msg" id="dSub"></div>
@@ -129,13 +154,12 @@
       <div class="msg">As alterações são salvas automaticamente.</div>
     </div>
   </div>
+  <div class="dfoot"><button id="dDel">Remover do set</button><span class="sp"></span></div>
 </dialog>
-
 <div id="lb" hidden>
   <button id="lbPrev" aria-label="Anterior">‹</button><img id="lbImg" alt=""><button id="lbNext" aria-label="Próxima">›</button>
   <button id="lbX" aria-label="Fechar">×</button><div id="lbCap"></div>
 </div>
-
 <script src="js/core.js"></script>
 <script src="js/binder.js"></script>
 <script src="js/modals.js"></script>
