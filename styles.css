@@ -204,6 +204,35 @@ dialog#cam[open]{display:block}
 #lbX{top:14px;right:14px}#lbPrev{left:14px;top:50%}#lbNext{right:14px;top:50%}
 #lbCap{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 4px #000}
 
+@media(max-width:620px){
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+  .bottom-nav{
+    position:fixed!important;
+    left:0;
+    right:0;
+    bottom:0;
+    width:100%;
+    height:calc(64px + env(safe-area-inset-bottom,0px));
+    padding:0 8px env(safe-area-inset-bottom,0px);
+    background:var(--bg2);
+    border-top:1px solid var(--line);
+    box-shadow:0 -8px 24px rgba(0,0,0,.38);
+    z-index:10;
+  }
+  .bottom-nav button{
+    min-height:52px;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+    color:var(--mute);
+  }
+  .bottom-nav button:hover,.bottom-nav button:focus-visible{
+    background:transparent;
+    color:var(--acc);
+  }
+}
+
 /* ---- Modelo A: barra mínima ---- */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 .setbtn{display:flex;align-items:center;gap:8px;max-width:52vw;min-height:38px;font:bold 17px/1 var(--serif);background:transparent;border-color:transparent}
