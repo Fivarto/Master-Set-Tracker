@@ -52,6 +52,21 @@
   <div id="area"><div class="grid" id="grid"></div><div id="multi"></div></div>
 </main>
 
+<nav id="bottomNav" class="bottom-nav" aria-label="Navegação principal">
+  <button type="button" data-nav="sets" aria-label="Abrir sets">
+    <span aria-hidden="true">🗂️</span><small>Sets</small>
+  </button>
+  <button type="button" data-nav="search" aria-label="Buscar cartas">
+    <span aria-hidden="true">🔍</span><small>Buscar</small>
+  </button>
+  <button type="button" data-nav="add" aria-label="Adicionar cartas">
+    <span aria-hidden="true">＋</span><small>Adicionar</small>
+  </button>
+  <button type="button" data-nav="more" aria-label="Mais opções">
+    <span aria-hidden="true">⋯</span><small>Mais</small>
+  </button>
+</nav>
+
 <dialog id="dlg">
   <div class="dhead"><h2>Adicionar cartas</h2><button class="ic" id="close" aria-label="Fechar">×</button></div>
   <div class="row"><span class="msg">Adicionar ao set:</span><select id="tgt" aria-label="Set de destino"></select></div>
@@ -107,10 +122,10 @@
 
 <dialog id="pageMoveDlg">
   <div class="dhead"><h2>Mover carta no binder</h2><button class="ic" id="pageMoveClose" aria-label="Fechar">×</button></div>
-  <div class="msg">Escolha a página e a posição de destino. Se a posição estiver ocupada, as cartas trocarão de lugar.</div>
-  <label>Página<select id="pageMovePage"></select></label>
-  <label>Posição<select id="pageMoveSlot"></select></label>
-  <div class="dfoot"><button id="pageMoveCancel">Cancelar</button><span class="sp"></span><button class="p" id="pageMoveOk">Mover carta</button></div>
+  <div class="msg">Escolha uma posição na grade. Uma posição ocupada troca a carta de lugar; um espaço vazio recebe a carta selecionada.</div>
+  <div class="page-move-nav"><button type="button" id="pageMovePrev" aria-label="Página anterior">‹</button><b id="pageMoveLabel"></b><button type="button" id="pageMoveNext" aria-label="Próxima página">›</button></div>
+  <div id="pageMoveGrid" class="page-move-grid" role="group" aria-label="Posições da página"></div>
+  <div class="dfoot"><button id="pageMoveCancel">Cancelar</button><span class="sp"></span><button class="p" id="pageMoveOk" disabled>Mover carta</button></div>
 </dialog>
 
 <dialog id="cam">

@@ -252,6 +252,12 @@ $('setMenu').addEventListener('click',e=>{
   resetPages();save();render();
 });
 $('srchBtn').onclick=()=>{if(!$('searchRow').hidden&&!Q()){srchOpen=false;render();return}srchOpen=true;render();$('cardQ').focus()};
+$('bottomNav').addEventListener('click',e=>{
+  const b=e.target.closest('[data-nav]');if(!b)return;
+  e.stopPropagation();
+  const actions={sets:'setBtn',search:'srchBtn',add:'addBtn',more:'menuBtn'};
+  const target=$(actions[b.dataset.nav]);if(target)target.click();
+});
 $('cardQ').addEventListener('keydown',e=>{if(e.key==='Escape'){srchOpen=false;render()}});
 $('fltBtn').onclick=()=>$('fltDlg').showModal();
 $('fltClose').onclick=$('fltOk').onclick=()=>$('fltDlg').close();

@@ -224,23 +224,32 @@ window.addEventListener('pointerup',()=>endDrag(true));
 window.addEventListener('pointercancel',()=>endDrag(false));
 
 let pageMove=null;
-function fillPageMoveSlots(){
+function renderPageMove(){
   if(!pageMove)return;
   const sObj=S.sets.find(s=>s.id===pageMove.setId);
-  if(!sObj)return;
+  const found=findCard(pageMove.cardId);
+  if(!sObj||!found)return;
   const cards=pageMove.sec==='ph'?sObj.cards.filter(c=>!isPocket(c)):pageMove.sec==='po'?sObj.cards.filter(isPocket):sObj.cards;
   const built=buildManualSlots(cards,sObj,pageMove.sec);
-  const page=Number($('pageMovePage').value);
-  if(!Number.isInteger(page)||page<1||page>built.totalPages)return;
+  pageMove.page=Math.max(1,Math.min(built.totalPages,pageMove.page));
+  const page=pageMove.page;
   const start=(page-1)*PER_PAGE;
-  const options=[];
+  $('pageMoveLabel').textContent=`Página ${page} de ${built.totalPages}`;
+  $('pageMovePrev').disabled=page<=1;
+  $('pageMoveNext').disabled=page>=built.totalPages;
+  const slots=[];
   for(let i=0;i<PER_PAGE;i++){
     const slot=start+i,card=built.slots[slot];
-    if(card&&card.id===pageMove.cardId)continue;
-    options.push(`<option value="${slot}">Posição ${i+1} — ${card?`trocar com ${esc(card.name)}`:'vaga livre'}</option>`);
+    const source=card&&card.id===pageMove.cardId,selected=pageMove.targetSlot===slot;
+    slots.push(`<button type="button" class="page-move-slot ${card?'occupied':''} ${source?'source':''} ${selected?'selected':''}" data-move-slot="${slot}" aria-pressed="${selected}" ${source?'disabled':''}>
+      <span class="page-move-thumb">${card&&card.img?`<img loading="lazy" src="${esc(card.img)}" alt="" onerror="this.remove()">`:'◇'}</span>
+      <span class="page-move-name">${card?esc(card.name):'Espaço vazio'}</span>
+      <small>${card?`${esc(card.set||'')} ${card.num?'#'+esc(card.num):''}`:`Posição ${i+1}`}</small>
+      <small class="page-move-action">${source?'Carta atual':card?'Trocar de lugar':'Mover para cá'}</small>
+    </button>`);
   }
-  $('pageMoveSlot').innerHTML=options.join('');
-  $('pageMoveOk').disabled=!options.length;
+  $('pageMoveGrid').innerHTML=slots.join('');
+  $('pageMoveOk').disabled=pageMove.targetSlot===null;
 }
 function openPageMove(button){
   const wrap=button.closest('.binder-wrap');
@@ -248,16 +257,20 @@ function openPageMove(button){
   const setId=wrap.dataset.binderSet,sec=wrap.dataset.binderSec||'all',cardId=button.dataset.movePage;
   const sObj=S.sets.find(s=>s.id===setId),found=findCard(cardId);
   if(!sObj||!found)return;
-  pageMove={setId,sec,cardId};
   const cards=sec==='ph'?sObj.cards.filter(c=>!isPocket(c)):sec==='po'?sObj.cards.filter(isPocket):sObj.cards;
   const built=buildManualSlots(cards,sObj,sec);
-  $('pageMovePage').innerHTML=Array.from({length:built.totalPages},(_,i)=>
-    `<option value="${i+1}">Página ${i+1}</option>`).join('');
-  $('pageMovePage').value=String(Math.floor(found.c.slot/PER_PAGE)+1);
-  fillPageMoveSlots();
+  pageMove={setId,sec,cardId,page:Math.floor(found.c.slot/PER_PAGE)+1,targetSlot:null};
+  renderPageMove();
   $('pageMoveDlg').showModal();
 }
-$('pageMovePage').onchange=fillPageMoveSlots;
+$('pageMovePrev').onclick=()=>{if(pageMove){pageMove.page--;pageMove.targetSlot=null;renderPageMove()}};
+$('pageMoveNext').onclick=()=>{if(pageMove){pageMove.page++;pageMove.targetSlot=null;renderPageMove()}};
+$('pageMoveGrid').onclick=e=>{
+  const slot=e.target.closest('[data-move-slot]');
+  if(!slot||!pageMove)return;
+  pageMove.targetSlot=Number(slot.dataset.moveSlot);
+  renderPageMove();
+};
 $('pageMoveClose').onclick=()=>$('pageMoveDlg').close();
 $('pageMoveCancel').onclick=()=>$('pageMoveDlg').close();
 $('pageMoveOk').onclick=()=>{
@@ -266,7 +279,7 @@ $('pageMoveOk').onclick=()=>{
   if(!sObj||!found)return;
   const cards=pageMove.sec==='ph'?sObj.cards.filter(c=>!isPocket(c)):pageMove.sec==='po'?sObj.cards.filter(isPocket):sObj.cards;
   ensureSlots(cards);
-  const targetSlot=Number($('pageMoveSlot').value),built=buildManualSlots(cards,sObj,pageMove.sec);
+  const targetSlot=pageMove.targetSlot,built=buildManualSlots(cards,sObj,pageMove.sec);
   if(!Number.isInteger(targetSlot)||targetSlot<0||targetSlot>=built.slots.length)return;
   const target=built.slots[targetSlot],sourceSlot=found.c.slot;
   if(target&&target!==found.c)target.slot=sourceSlot;
