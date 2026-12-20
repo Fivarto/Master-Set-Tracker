@@ -33,6 +33,7 @@
       <button id="edCur">Editar set atual (nome e ícone)</button>
       <button id="edCurF">Editar pasta do set atual</button>
       <button id="syBtn">Sincronizar cartas iguais…</button>
+      <button id="dbBtn">Base de cartas offline…</button>
       <button id="orgBtn">Organizar pastas e sets</button>
       <button id="delSet">Excluir set atual</button>
       <button id="expBtn">Exportar backup</button>
@@ -41,6 +42,7 @@
   </div>
   <input type="file" id="impFile" accept=".json" hidden>
 </header>
+
 <main>
   <div class="srow" id="searchRow" hidden>
     <input id="cardQ" type="search" placeholder="Buscar nas minhas cartas" aria-label="Buscar nas cartas já adicionadas" autocomplete="off"><button id="qAll" hidden></button>
@@ -50,9 +52,25 @@
   <div id="area"><div class="grid" id="grid"></div><div id="multi"></div></div>
 </main>
 
+<nav id="bottomNav" class="bottom-nav" aria-label="Navegação principal">
+  <button type="button" data-nav="sets" aria-label="Abrir sets">
+    <span aria-hidden="true">🗂️</span><small>Sets</small>
+  </button>
+  <button type="button" data-nav="search" aria-label="Buscar cartas">
+    <span aria-hidden="true">🔍</span><small>Buscar</small>
+  </button>
+  <button type="button" data-nav="add" aria-label="Adicionar cartas">
+    <span aria-hidden="true">＋</span><small>Adicionar</small>
+  </button>
+  <button type="button" data-nav="more" aria-label="Mais opções">
+    <span aria-hidden="true">⋯</span><small>Mais</small>
+  </button>
+</nav>
+
 <dialog id="dlg">
   <div class="dhead"><h2>Adicionar cartas</h2><button class="ic" id="close" aria-label="Fechar">×</button></div>
   <div class="row"><span class="msg">Adicionar ao set:</span><select id="tgt" aria-label="Set de destino"></select></div>
+  <div class="msg" id="dbNote"></div>
   <div class="seg"><button id="tApi" class="on">Buscar na internet</button><button id="tMan">Cadastrar manualmente</button></div>
   <div id="pApi" class="pane">
     <div class="seg" id="modeSeg"><button data-m="artist" class="on">Ilustrador</button><button data-m="name">Nome da carta</button><button data-m="set">Coleção / nº</button></div>
@@ -77,45 +95,34 @@
   </div>
 </dialog>
 
-<dialog id="cam">
-  <video id="camV" playsinline muted autoplay></video>
-  <div id="camG"></div>
-  <div id="camHint">Encaixe a carta no quadro, com o rodapé (número) bem visível</div>
-  <div id="camBar"><button id="camCancel">Cancelar</button><button class="p" id="camShot">Capturar</button></div>
-</dialog>
-<dialog id="syDlg">
-  <div class="dhead"><h2>Sincronizar cartas iguais</h2><button class="ic" id="syClose" aria-label="Fechar">×</button></div>
-  <div class="msg">Quando a mesma carta está em mais de um set, marcar “Já tenho” (e editar versões, quantidade, condição e preço) em um deles atualiza os outros.</div>
-  <label class="sw"><input type="checkbox" id="syOn"><span>Manter cartas iguais sincronizadas</span></label>
-  <div class="msg" id="syInfo"></div>
-  <div class="dfoot"><span class="sp"></span><button class="p" id="syNow">Sincronizar agora</button></div>
-</dialog>
-<dialog id="edDlg">
-  <div class="dhead"><h2 id="edTitle">Editar</h2><button class="ic" id="edClose" aria-label="Fechar">×</button></div>
-  <div class="dform">
-    <label>Nome<input id="edName"></label>
-    <div><div class="msg">Ícone</div><div id="edIcons" class="icons"></div>
-      <div class="row"><input id="edIcon" maxlength="12" placeholder="Ou cole/digite um emoji" aria-label="Ícone personalizado" style="max-width:230px"><button id="edNoIcon" type="button"></button></div></div>
+<dialog id="dbDlg">
+  <div class="dhead"><h2>Base de cartas offline</h2><button class="ic" id="dbClose" aria-label="Fechar">×</button></div>
+  <div class="msg">Baixa para o aparelho os dados da Pokémon TCG API (nome, número, coleção, ilustrador e endereço da imagem). As buscas ficam instantâneas e funcionam sem internet. Baixe no Wi-Fi e mantenha o app aberto durante o download.</div>
+  <div class="msg" id="dbStatus" aria-live="polite"></div>
+  <div class="track"><div class="fill" id="dbFill"></div></div>
+  <label class="sw"><input type="checkbox" id="dbUse"><span>Usar a base offline nas buscas</span></label>
+  <div class="db-share">
+    <div class="msg">Baixe a base pela API uma vez, exporte o arquivo e compartilhe. Nos outros aparelhos, importe o arquivo ou use uma URL HTTPS pública (por exemplo, GitHub Pages ou o link raw do GitHub).</div>
+    <div class="row">
+      <button id="dbExportBtn" disabled>Exportar base</button>
+      <label class="image-action" id="dbImportLabel" for="dbImportFile">Importar arquivo</label>
+      <input class="file-input-accessible" type="file" id="dbImportFile" accept=".json,application/json">
+    </div>
+    <label for="dbUrl">URL HTTPS direta do arquivo JSON (o servidor precisa permitir CORS)</label>
+    <div class="row">
+      <input type="url" id="dbUrl" placeholder="https://.../base-offline.json" autocomplete="url">
+      <button id="dbUrlBtn">Baixar da URL</button>
+    </div>
   </div>
-  <div class="dfoot"><span class="sp"></span><button class="p" id="edOk">Salvar</button></div>
-</dialog>
-<dialog id="mvDlg">
-  <div class="dhead"><h2 id="mvTitle"></h2><button class="ic" id="mvClose" aria-label="Fechar">×</button></div>
-  <div id="mvList"></div>
-</dialog>
-<dialog id="adDlg">
-  <div class="dhead"><h2 id="adTitle"></h2><button class="ic" id="adClose" aria-label="Fechar">×</button></div>
-  <div class="msg">Os sets escolhidos serão movidos para esta pasta (não são copiados).</div>
-  <div id="adList"></div>
-  <div class="dfoot"><span class="sp"></span><button class="p" id="adOk" disabled>Adicionar</button></div>
+  <div class="dfoot"><button id="dbDelBtn">Apagar base</button><span class="sp"></span><button id="dbStop" hidden>Parar</button><button class="p" id="dbGo">Baixar agora</button></div>
 </dialog>
 <dialog id="fltDlg">
   <div class="dhead"><h2>Filtros e visualização</h2><button class="ic" id="fltClose" aria-label="Fechar">×</button></div>
   <div class="dform">
     <div><div class="msg">Visualização</div><div class="seg" id="viewSeg" role="group" aria-label="Visualização"><button data-v="one">Set único</button><button data-v="multi">Vários sets</button></div></div>
     <select id="viewSel" hidden><option value="one"></option><option value="multi"></option></select>
-    <select id="setSel" hidden aria-label="Master set"></select>
-    <div><div class="msg">Layout das cartas</div><div class="seg" id="layoutSeg" role="group" aria-label="Layout das cartas"><button data-l="binder">📖 Fichário</button><button data-l="grid">Grade</button></div></div>
+    <div hidden><select id="setSel" aria-label="Master set"></select></div>
+    <div><div class="msg">Formato das cartas</div><div class="seg" id="layoutSeg" role="group" aria-label="Formato da grade"><button data-l="binder">Binder 3×3</button><button data-l="grid">Grade livre</button></div></div>
     <div><div class="msg">Mostrar</div><div class="seg" id="filterSeg" role="group" aria-label="Filtro"><button data-f="all">Todas</button><button data-f="miss">Faltando</button><button data-f="own">Já tenho</button></div></div>
     <select id="filter" hidden><option value="all"></option><option value="miss"></option><option value="own"></option></select>
     <label>Ordem<select id="sort" aria-label="Ordenação"><option value="date">Lançamento</option><option value="az">A–Z</option><option value="za">Z–A</option><option value="manual">Manual (arrastar)</option></select></label>
@@ -125,19 +132,45 @@
   </div>
   <div class="dfoot"><button id="fltReset">Limpar filtros</button><span class="sp"></span><button class="p" id="fltOk">Pronto</button></div>
 </dialog>
-<dialog id="nsDlg">
-  <div class="dhead"><h2>Novo master set</h2><button class="ic" id="nsClose" aria-label="Fechar">×</button></div>
+
+<dialog id="pageMoveDlg">
+  <div class="dhead"><h2>Mover carta no binder</h2><button class="ic" id="pageMoveClose" aria-label="Fechar">×</button></div>
+  <div class="msg">Escolha uma posição na grade. Uma posição ocupada troca a carta de lugar; um espaço vazio recebe a carta selecionada.</div>
+  <div class="page-move-nav"><button type="button" id="pageMovePrev" aria-label="Página anterior">‹</button><b id="pageMoveLabel"></b><button type="button" id="pageMoveNext" aria-label="Próxima página">›</button></div>
+  <div id="pageMoveGrid" class="page-move-grid" role="group" aria-label="Posições da página"></div>
+  <div class="dfoot"><button id="pageMoveCancel">Cancelar</button><span class="sp"></span><button class="p" id="pageMoveOk" disabled>Mover carta</button></div>
+</dialog>
+
+<dialog id="cam">
+  <video id="camV" playsinline muted autoplay></video>
+  <div id="camG"></div>
+  <div id="camHint">Encaixe a carta no quadro, com o rodapé (número) bem visível</div>
+  <div id="camBar"><button id="camCancel">Cancelar</button><button class="p" id="camShot">Capturar</button></div>
+</dialog>
+
+<dialog id="syDlg">
+  <div class="dhead"><h2>Sincronizar cartas iguais</h2><button class="ic" id="syClose" aria-label="Fechar">×</button></div>
+  <div class="msg">Quando a mesma carta está em mais de um set, marcar “Já tenho” (e editar versões, quantidade, condição e preço) em um deles atualiza os outros.</div>
+  <label class="sw"><input type="checkbox" id="syOn"><span>Manter cartas iguais sincronizadas</span></label>
+  <div class="msg" id="syInfo"></div>
+  <div class="dfoot"><span class="sp"></span><button class="p" id="syNow">Sincronizar agora</button></div>
+</dialog>
+
+<dialog id="edDlg">
+  <div class="dhead"><h2 id="edTitle">Editar</h2><button class="ic" id="edClose" aria-label="Fechar">×</button></div>
   <div class="dform">
-    <label>Nome<input id="nsName" placeholder="Ex.: Uninori"></label>
-    <label id="nsFolderRow">Pasta<select id="nsFolder"></select></label>
+    <label>Nome<input id="edName"></label>
+    <div><div class="msg">Ícone</div><div id="edIcons" class="icons"></div>
+      <div class="row"><input id="edIcon" maxlength="12" placeholder="Ou cole/digite um emoji" aria-label="Ícone personalizado" style="max-width:230px"><button id="edNoIcon" type="button"></button></div></div>
   </div>
-  <div class="dfoot"><span class="sp"></span><button class="p" id="nsOk">Criar</button></div>
+  <div class="dfoot"><span class="sp"></span><button class="p" id="edOk">Salvar</button></div>
 </dialog>
-<dialog id="orgDlg">
-  <div class="dhead"><h2>Organizar pastas e sets</h2><button class="ic" id="orgClose" aria-label="Fechar">×</button></div>
-  <div class="row"><button id="orgNewF">+ Nova pasta</button><button id="orgNewS">+ Novo set</button></div>
-  <div id="orgTree"></div>
-</dialog>
+
+<dialog id="mvDlg"><div class="dhead"><h2 id="mvTitle"></h2><button class="ic" id="mvClose" aria-label="Fechar">×</button></div><div id="mvList"></div></dialog>
+<dialog id="adDlg"><div class="dhead"><h2 id="adTitle"></h2><button class="ic" id="adClose" aria-label="Fechar">×</button></div><div class="msg">Os sets escolhidos serão movidos para esta pasta (não são copiados).</div><div id="adList"></div><div class="dfoot"><span class="sp"></span><button class="p" id="adOk" disabled>Adicionar</button></div></dialog>
+<dialog id="nsDlg"><div class="dhead"><h2>Novo master set</h2><button class="ic" id="nsClose" aria-label="Fechar">×</button></div><div class="dform"><label>Nome<input id="nsName" placeholder="Ex.: Uninori"></label><label id="nsFolderRow">Pasta<select id="nsFolder"></select></label></div><div class="dfoot"><span class="sp"></span><button class="p" id="nsOk">Criar</button></div></dialog>
+<dialog id="orgDlg"><div class="dhead"><h2>Organizar pastas e sets</h2><button class="ic" id="orgClose" aria-label="Fechar">×</button></div><div class="row"><button id="orgNewF">+ Nova pasta</button><button id="orgNewS">+ Novo set</button></div><div id="orgTree"></div></dialog>
+
 <dialog id="det">
   <div class="dhead"><h2 id="dName"></h2><button class="ic" id="dClose" aria-label="Fechar">×</button></div>
   <div class="msg" id="dSub"></div>
@@ -150,19 +183,39 @@
         <div class="msg" id="dVMsg"></div>
         <div class="row"><button id="dAll">Mostrar todas</button><button id="dRef">Atualizar versões</button></div></div>
       <label>Preço pago<div class="money"><span>R$</span><input id="dPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div></label></div>
-      <details><summary>Imagem da carta</summary><label>URL da imagem<input id="dUrl" placeholder="https://..."></label></details>
+      <details><summary>Imagem da carta</summary>
+        <label>URL da imagem<input id="dUrl" placeholder="https://..."></label>
+        <div class="image-actions">
+          <label class="image-action" id="dPickImg" for="dImgFile">Escolher imagem</label>
+          <label class="image-action primary" id="dTakeImg" for="dCamFile">📷 Tirar foto</label>
+          <button type="button" id="dWebCam">📷 Abrir câmera</button>
+        </div>
+        <input class="file-input-accessible" type="file" id="dImgFile" accept="image/*">
+        <input class="file-input-accessible" type="file" id="dCamFile" accept="image/*" capture="environment">
+        <div class="msg" id="dImgMsg" aria-live="polite">Fotos ficam armazenadas neste aparelho e são incluídas nos backups.</div>
+      </details>
       <div class="msg">As alterações são salvas automaticamente.</div>
     </div>
   </div>
   <div class="dfoot"><button id="dDel">Remover do set</button><span class="sp"></span></div>
 </dialog>
+
+<dialog id="imageCam">
+  <video id="imageCamVideo" playsinline muted autoplay></video>
+  <div class="dhead"><span class="msg">Enquadre a carta e capture a foto</span><button class="ic" id="imageCamClose" aria-label="Fechar câmera">×</button></div>
+  <div class="dfoot"><button type="button" id="imageCamCancel">Cancelar</button><span class="sp"></span><button class="p" type="button" id="imageCamShot">Capturar foto</button></div>
+</dialog>
+
 <div id="lb" hidden>
   <button id="lbPrev" aria-label="Anterior">‹</button><img id="lbImg" alt=""><button id="lbNext" aria-label="Próxima">›</button>
   <button id="lbX" aria-label="Fechar">×</button><div id="lbCap"></div>
 </div>
+
 <script src="js/core.js"></script>
 <script src="js/binder.js"></script>
 <script src="js/modals.js"></script>
+<script src="js/offline.js"></script>
 <script src="js/scan-api.js"></script>
+<script src="js/pwa.js"></script>
 </body>
 </html>
