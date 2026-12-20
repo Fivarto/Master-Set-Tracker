@@ -98,11 +98,8 @@
 <dialog id="dbDlg">
   <div class="dhead"><h2>Base de cartas offline</h2><button class="ic" id="dbClose" aria-label="Fechar">×</button></div>
   <div class="msg">Baixa para o aparelho os dados da Pokémon TCG API (nome, número, coleção, ilustrador e endereço da imagem). As buscas ficam instantâneas e funcionam sem internet. Baixe no Wi-Fi e mantenha o app aberto durante o download.</div>
-  <div class="msg" id="dbStatus" aria-live="polite"></div>
-  <div class="track"><div class="fill" id="dbFill"></div></div>
-  <label class="sw"><input type="checkbox" id="dbUse"><span>Usar a base offline nas buscas</span></label>
   <div class="db-share">
-    <div class="msg">Baixe a base pela API uma vez, exporte o arquivo e compartilhe. Nos outros aparelhos, importe o arquivo ou use uma URL HTTPS pública (por exemplo, GitHub Pages ou o link raw do GitHub).</div>
+    <div class="msg">Exporte a base uma vez e compartilhe o arquivo. Nos outros aparelhos, importe o arquivo ou use uma URL HTTPS pública.</div>
     <div class="row">
       <button id="dbExportBtn" disabled>Exportar base</button>
       <label class="image-action" id="dbImportLabel" for="dbImportFile">Importar arquivo</label>
@@ -114,6 +111,9 @@
       <button id="dbUrlBtn">Baixar da URL</button>
     </div>
   </div>
+  <div class="msg" id="dbStatus" aria-live="polite"></div>
+  <div class="track"><div class="fill" id="dbFill"></div></div>
+  <label class="sw"><input type="checkbox" id="dbUse"><span>Usar a base offline nas buscas</span></label>
   <div class="dfoot"><button id="dbDelBtn">Apagar base</button><span class="sp"></span><button id="dbStop" hidden>Parar</button><button class="p" id="dbGo">Baixar agora</button></div>
 </dialog>
 <dialog id="fltDlg">
