@@ -142,15 +142,21 @@ dialog::backdrop{background:rgba(5,6,9,.74)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input{flex:1;min-width:150px}#qn{flex:0 0 130px;min-width:0}
 .pane{display:flex;flex-direction:column;gap:10px;min-width:0}
 .dfoot{display:flex;gap:8px;align-items:center;padding-top:10px;border-top:1px solid var(--line)}
-.db-share{display:flex;flex-direction:column;gap:8px;flex-shrink:0}
-.db-share>label{font-size:13px;color:var(--mute)}
+.db-share{display:flex;flex-direction:column;gap:10px;flex-shrink:0}
+.db-primary{display:flex}
+.db-share label.image-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);font:inherit;cursor:pointer}
+.db-share label.image-action.primary{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:700}
+.db-share label.image-action.disabled{opacity:.5;pointer-events:none;cursor:default}
+.db-option{border:1px solid var(--line);border-radius:9px;padding:0 10px}
+.db-option summary{padding:9px 0;margin:0}
+.db-option[open]{padding-bottom:10px}
+.db-option>.msg{margin:4px 0 8px}
 .db-share .row{gap:8px}
 .db-share .row input{flex:1;min-width:0}
-.db-share label.image-action{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);font:inherit;cursor:pointer}
-.db-share label.image-action.disabled{opacity:.5;pointer-events:none;cursor:default}
 #dbDlg{overflow-y:auto;overscroll-behavior:contain}
 #dbDlg>*{flex-shrink:0}
 @media(max-width:620px){#dbDlg{max-height:94dvh}#dbDlg>.dhead{position:sticky;top:0;z-index:1;background:var(--panel);padding-bottom:4px}}
+@media(max-width:420px){.db-share .row{align-items:stretch}.db-share .row input{flex-basis:100%}.db-option .row button{width:100%}}
 .res{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;max-height:min(46vh,430px);min-height:120px;overflow:auto;padding:2px}
 .rc{position:relative;display:flex;flex-direction:column;gap:3px;font-size:11px;text-align:center;cursor:pointer;border:2px solid transparent;border-radius:10px;padding:4px;background:var(--bg2)}
 .rc input{position:absolute;opacity:0;pointer-events:none}

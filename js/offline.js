@@ -218,6 +218,18 @@ async function dbImportUrl(){
     return response.json();
   },'Baixando arquivo público…');
 }
+function readBaseFile(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{resolve(JSON.parse(reader.result))}
+      catch(error){reject(new Error(`JSON inválido (${error.message})`))}
+    };
+    reader.onerror=()=>reject(reader.error||new Error('não foi possível ler o arquivo'));
+    reader.onabort=()=>reject(new Error('leitura do arquivo cancelada'));
+    reader.readAsText(file);
+  });
+}
 async function dbDownload(){
   if(dlRun||ioRun)return;
   dlRun=true;dlCancel=false;netTok++;setDlUi(true);
@@ -252,7 +264,7 @@ $('dbGo').onclick=dbDownload;
 $('dbExportBtn').onclick=dbExport;
 $('dbImportFile').onchange=e=>{
   const file=e.target.files[0];e.target.value='';
-  if(file)runBaseImport(async()=>JSON.parse(await file.text()),'Lendo arquivo selecionado…');
+  if(file)runBaseImport(()=>readBaseFile(file),'Lendo arquivo selecionado…');
 };
 $('dbUrlBtn').onclick=dbImportUrl;
 $('dbStop').onclick=()=>{dlCancel=true;netTok++};

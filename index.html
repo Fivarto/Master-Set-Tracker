@@ -97,19 +97,25 @@
 
 <dialog id="dbDlg">
   <div class="dhead"><h2>Base de cartas offline</h2><button class="ic" id="dbClose" aria-label="Fechar">×</button></div>
-  <div class="msg">Baixa para o aparelho os dados da Pokémon TCG API (nome, número, coleção, ilustrador e endereço da imagem). As buscas ficam instantâneas e funcionam sem internet. Baixe no Wi-Fi e mantenha o app aberto durante o download.</div>
+  <div class="msg">Use uma base compartilhada ou baixe uma cópia local para pesquisar sem internet.</div>
   <div class="db-share">
-    <div class="msg">Exporte a base uma vez e compartilhe o arquivo. Nos outros aparelhos, importe o arquivo ou use uma URL HTTPS pública.</div>
-    <div class="row">
-      <button id="dbExportBtn" disabled>Exportar base</button>
-      <label class="image-action" id="dbImportLabel" for="dbImportFile">Importar arquivo</label>
+    <div class="db-primary">
+      <label class="image-action primary" id="dbImportLabel" for="dbImportFile">Importar base de um arquivo</label>
       <input class="file-input-accessible" type="file" id="dbImportFile" accept=".json,application/json">
     </div>
-    <label for="dbUrl">URL HTTPS direta do arquivo JSON (o servidor precisa permitir CORS)</label>
-    <div class="row">
-      <input type="url" id="dbUrl" placeholder="https://.../base-offline.json" autocomplete="url">
-      <button id="dbUrlBtn">Baixar da URL</button>
-    </div>
+    <details class="db-option">
+      <summary>Importar por link público</summary>
+      <div class="row">
+        <input type="url" id="dbUrl" placeholder="URL HTTPS direta do JSON" autocomplete="url" aria-label="URL pública do arquivo JSON">
+        <button id="dbUrlBtn">Importar</button>
+      </div>
+      <div class="msg">O servidor do arquivo precisa permitir CORS.</div>
+    </details>
+    <details class="db-option">
+      <summary>Exportar base para compartilhar</summary>
+      <div class="msg">Gera um arquivo JSON para importar em outros aparelhos ou publicar no GitHub.</div>
+      <button id="dbExportBtn" disabled>Exportar arquivo JSON</button>
+    </details>
   </div>
   <div class="msg" id="dbStatus" aria-live="polite"></div>
   <div class="track"><div class="fill" id="dbFill"></div></div>
