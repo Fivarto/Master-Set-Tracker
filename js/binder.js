@@ -53,7 +53,7 @@ function sectionTotalPages(sObj,sec,isManualSlots){
 }
 function cardHtml(c,canDrag,slotIdx){
   return `<div class="card ${c.owned?'own':''}" tabindex="0" role="button" aria-pressed="${!!c.owned}" data-id="${c.id}" ${typeof slotIdx==='number'?`data-slot="${slotIdx}"`:''}>
-    ${canDrag?`<button class="x h" data-h aria-label="Arrastar para reordenar" title="Arraste para mover ou trocar de lugar">⠿</button>${typeof slotIdx==='number'?`<button class="x m" data-move-page="${c.id}" aria-label="Mover carta para outra página" title="Escolher página e posição">↗</button>`:''}`:''}<button class="x v" data-open="${c.id}" aria-label="Detalhes e tela cheia" title="Detalhes">⤢</button><button class="x" data-del="${c.id}" aria-label="Remover carta" title="Remover">×</button>
+    ${canDrag?`<button class="x h" data-h aria-label="Arrastar para reordenar" title="Arraste para mover ou trocar de lugar">⠿</button>${typeof slotIdx==='number'?`<button class="x m" data-move-page="${c.id}" aria-label="Mover carta para outra página" title="Escolher página e posição">↗</button>`:''}`:''}<button class="x v" data-open="${c.id}" aria-label="Detalhes e tela cheia" title="Detalhes">⤢</button><button class="x" data-del="${c.id}" aria-label="Remover carta" title="Remover">×</button><details class="card-actions-menu"><summary aria-label="Ações da carta">⋯</summary><div class="card-actions-list"><button type="button" data-open="${c.id}">Detalhes</button>${typeof slotIdx==='number'?`<button type="button" data-move-page="${c.id}">Mover de página</button>`:''}<button type="button" data-del="${c.id}">Remover carta</button></div></details>
     <div class="im">${cardImageUrl(c)?`<img loading="lazy" src="${esc(cardImageUrl(c))}" alt="${esc(c.name)}" onerror="this.parentNode.textContent='Sem imagem'">`:'Sem imagem'}${dupIdx.get(idOf(c))?`<span class="lnk" title="Presente nos sets: ${esc(dupIdx.get(idOf(c)).join(', '))}">🔗</span>`:''}</div>
     <b>${esc(c.name)}</b><small>${esc(c.set||'')} ${c.num?'#'+esc(c.num):''}</small>${c.owned?`<small class="meta">${esc([c.cond&&c.cond.replace(/.*\((.*)\)/,'$1'),versLabel(c),c.price>0&&money(c.price)].filter(Boolean).join(' · '))}</small>`:''}</div>`;
 }
@@ -291,6 +291,9 @@ $('pageMoveOk').onclick=()=>{
 
 $('area').addEventListener('click',e=>{
   if(e.target.closest('[data-h]'))return;
+  if(e.target.closest('.card-actions-menu summary'))return;
+  const cardAction=e.target.closest('.card-actions-list button');
+  if(cardAction)cardAction.closest('.card-actions-menu').open=false;
   if(lpFired){lpFired=false;return}
   if(e.target.closest('[data-newset]')){$('newSet').click();return}
   const movePage=e.target.closest('[data-move-page]');
