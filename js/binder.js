@@ -51,9 +51,26 @@ function sectionTotalPages(sObj,sec,isManualSlots){
   const secList=sectionCards(sObj,sec);
   return (isManualSlots&&isBinder())?buildManualSlots(secList,sObj,sec).totalPages:Math.max(1,Math.ceil(secList.length/PER_PAGE));
 }
+function insertCardGap(button){
+  const wrap=button.closest('.binder-wrap'),found=findCard(button.dataset.insertGap);
+  if(!wrap||!found)return;
+  const sObj=S.sets.find(set=>set.id===wrap.dataset.binderSet),sec=wrap.dataset.binderSec||'all';
+  if(!sObj||found.s!==sObj)return;
+  const cards=sectionCards(sObj,sec);
+  if(!cards.includes(found.c))return;
+  ensureSlots(cards);
+  const insertionSlot=found.c.slot+(button.dataset.gapSide==='right'?1:0);
+  cards.forEach(card=>{if(card.slot>=insertionSlot)card.slot++});
+  const pagesNeeded=Math.floor(insertionSlot/PER_PAGE)+1;
+  const currentTotal=sectionTotalPages(sObj,sec,true);
+  if(currentTotal<pagesNeeded)setExtraPages(sObj,sec,getExtraPages(sObj,sec)+pagesNeeded-currentTotal);
+  const totalPages=sectionTotalPages(sObj,sec,true);
+  setPage(sObj.id,sec,pagesNeeded,totalPages);
+  save();render();
+}
 function cardHtml(c,canDrag,slotIdx){
   return `<div class="card ${c.owned?'own':''}" tabindex="0" role="button" aria-pressed="${!!c.owned}" data-id="${c.id}" ${typeof slotIdx==='number'?`data-slot="${slotIdx}"`:''}>
-    ${canDrag?`<button class="x h" data-h aria-label="Arrastar para reordenar" title="Arraste para mover ou trocar de lugar">⠿</button>${typeof slotIdx==='number'?`<button class="x m" data-move-page="${c.id}" aria-label="Mover carta para outra página" title="Escolher página e posição">↗</button>`:''}`:''}<button class="x v" data-open="${c.id}" aria-label="Detalhes e tela cheia" title="Detalhes">⤢</button><button class="x" data-del="${c.id}" aria-label="Remover carta" title="Remover">×</button><details class="card-actions-menu"><summary aria-label="Ações da carta">⋯</summary><div class="card-actions-list"><button type="button" data-open="${c.id}">Detalhes</button>${typeof slotIdx==='number'?`<button type="button" data-move-page="${c.id}">Mover de página</button>`:''}<button type="button" data-del="${c.id}">Remover carta</button></div></details>
+    ${canDrag?`<button class="x h" data-h aria-label="Arrastar para reordenar" title="Arraste para mover ou trocar de lugar">⠿</button>${typeof slotIdx==='number'?`<button class="x m" data-move-page="${c.id}" aria-label="Mover carta para outra página" title="Escolher página e posição">↗</button>`:''}`:''}<button class="x v" data-open="${c.id}" aria-label="Detalhes e tela cheia" title="Detalhes">⤢</button><button class="x" data-del="${c.id}" aria-label="Remover carta" title="Remover">×</button><details class="card-actions-menu"><summary aria-label="Ações da carta">⋯</summary><div class="card-actions-list"><button type="button" data-open="${c.id}">Detalhes</button>${typeof slotIdx==='number'?`<button type="button" data-move-page="${c.id}">Mover de página</button>`:''}${canDrag&&typeof slotIdx==='number'?`<button type="button" data-insert-gap="${c.id}" data-gap-side="left">Adicionar espaço à esquerda</button><button type="button" data-insert-gap="${c.id}" data-gap-side="right">Adicionar espaço à direita</button>`:''}<button type="button" data-del="${c.id}">Remover carta</button></div></details>
     <div class="im">${cardImageUrl(c)?`<img loading="lazy" src="${esc(cardImageUrl(c))}" alt="${esc(c.name)}" onerror="this.parentNode.textContent='Sem imagem'">`:'Sem imagem'}${dupIdx.get(idOf(c))?`<span class="lnk" title="Presente nos sets: ${esc(dupIdx.get(idOf(c)).join(', '))}">🔗</span>`:''}</div>
     <b>${esc(c.name)}</b><small>${esc(c.set||'')} ${c.num?'#'+esc(c.num):''}</small>${c.owned?`<small class="meta">${esc([c.cond&&c.cond.replace(/.*\((.*)\)/,'$1'),versLabel(c),c.price>0&&money(c.price)].filter(Boolean).join(' · '))}</small>`:''}</div>`;
 }
@@ -350,6 +367,8 @@ $('area').addEventListener('click',e=>{
   if(e.target.closest('[data-newset]')){$('newSet').click();return}
   const movePage=e.target.closest('[data-move-page]');
   if(movePage){openPageMove(movePage);return}
+  const insertGap=e.target.closest('[data-insert-gap]');
+  if(insertGap){insertCardGap(insertGap);return}
   const addPg=e.target.closest('[data-add-page]');
   if(addPg){
     const sObj=S.sets.find(y=>y.id===addPg.dataset.addPage),sec=addPg.dataset.sec||'all';
